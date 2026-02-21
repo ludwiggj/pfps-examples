@@ -1,13 +1,11 @@
 import Dependencies._
 
-ThisBuild / scalaVersion := "2.13.5"
+ThisBuild / scalaVersion := "2.13.18"
 ThisBuild / version := "0.1.0-SNAPSHOT"
 ThisBuild / organization := "dev.profunktor"
 ThisBuild / organizationName := "ProfunKtor"
 
 ThisBuild / scalafixDependencies += Libraries.organizeImports
-
-resolvers += Resolver.sonatypeRepo("snapshots")
 
 Compile / run / fork := true
 
@@ -17,9 +15,7 @@ lazy val root = (project in file("."))
     scalacOptions ++= List("-Ymacro-annotations", "-Yrangepos", "-Wconf:cat=unused:info"),
     scalafmtOnCompile := true,
     libraryDependencies ++= Seq(
-      CompilerPlugins.betterMonadicFor,
       CompilerPlugins.kindProjector,
-      CompilerPlugins.semanticDB,
       Libraries.cats,
       Libraries.catsEffect,
       Libraries.catsMtl,
