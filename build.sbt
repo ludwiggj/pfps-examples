@@ -28,8 +28,10 @@ lazy val root = (project in file("."))
       Libraries.newtype,
       Libraries.refinedCore,
       Libraries.refinedCats,
-      Libraries.tofu
-    )
+      Libraries.tofu,
+      Libraries.munit,
+      Libraries.munitCatsEffect,
+    ),
   )
 
 addCommandAlias("runLinter", ";scalafixAll --rules OrganizeImports")

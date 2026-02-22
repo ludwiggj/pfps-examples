@@ -3,20 +3,21 @@ import sbt._
 object Dependencies {
 
   object V {
-    val cats       = "2.6.1"
-    val catsEffect = "3.2.9"
-    val catsMtl    = "1.2.1"
-    val derevo     = "0.12.6"
-    val fs2        = "3.2.2"
-    val monocle    = "3.1.0"
+    val cats       = "2.13.0"
+    val catsEffect = "3.6.3"
+    val catsMtl    = "1.6.0"
+    val derevo     = "0.14.0"
+    val fs2        = "3.12.2"
+    val monocle    = "3.3.0"
     val newtype    = "0.4.4"
-    val refined    = "0.9.27"
-    val tofu       = "0.10.5"
+    val refined    = "0.11.3"
+    val tofu       = "0.14.0"
 
-    val betterMonadicFor = "0.3.1"
-    val kindProjector    = "0.13.2"
-    val organizeImports  = "0.5.0"
-    val semanticDB       = "4.4.29"
+    val kindProjector    = "0.13.4"
+    val organizeImports  = "0.6.0"
+
+    val munit = "1.2.2"
+    val munitCatsEffect = "2.1.0"
   }
 
   object Libraries {
@@ -43,16 +44,14 @@ object Dependencies {
 
     // Scalafix rules
     val organizeImports = "com.github.liancheng" %% "organize-imports" % V.organizeImports
+
+    val munit = "org.scalameta" %% "munit" % V.munit % Test
+    val munitCatsEffect = "org.typelevel" %% "munit-cats-effect" % V.munitCatsEffect % Test
   }
 
   object CompilerPlugins {
-    val betterMonadicFor = compilerPlugin("com.olegpy" %% "better-monadic-for" % V.betterMonadicFor)
     val kindProjector = compilerPlugin(
       "org.typelevel" %% "kind-projector" % V.kindProjector cross CrossVersion.full
     )
-    val semanticDB = compilerPlugin(
-      "org.scalameta" % "semanticdb-scalac" % V.semanticDB cross CrossVersion.full
-    )
   }
-
 }
