@@ -1,31 +1,19 @@
 package examples.validation
 
-import scala.util.control.NoStackTrace
-
 import cats.data.{ EitherNel, ValidatedNel }
 import cats.effect._
 import cats.implicits._
-import eu.timepit.refined._
 import eu.timepit.refined.api._
 import eu.timepit.refined.auto._
-import eu.timepit.refined.collection.Contains
 import eu.timepit.refined.numeric.Greater
 import eu.timepit.refined.types.string.NonEmptyString
 import io.estatico.newtype.macros._
-import shapeless._
+
+import scala.util.control.NoStackTrace
 
 object RuntimeValidation extends IOApp.Simple {
 
-  def showName(username: String, name: String, email: String): String =
-    s"""
-      Hi $name! Your username is $username
-      and your email is $email.
-     """
-
   def run: IO[Unit] = p9("", 4)
-
-  val p0: IO[Unit] =
-    IO.println(showName("gvolpe@github.com", "12345", "foo"))
 
   // ----------------- Value classes -------------------
   import types._
@@ -106,47 +94,6 @@ object RuntimeValidation extends IOApp.Simple {
     ).parMapN(showNameT)
       .flatMap(IO.println)
 
-  // ----------------- Refinement Types -------------------
-
-  def showNameR(username: UserNameR, name: NameR, email: EmailR): String =
-    s"""
-      Hi ${name.value}! Your username is ${username.value}
-      and your email is ${email.value}.
-     """
-
-  val p5: IO[Unit] =
-    IO.println(
-      showNameR("jr", "Joe", "jr@gmail.com")
-    )
-
-  // ----------------- Newtypes + Refined -------------------
-
-  def showNameTR(username: UserName, name: Name, email: Email): String =
-    s"""
-      Hi ${name.value}! Your username is ${username.value}
-      and your email is ${email.value}.
-     """
-
-  val p6: IO[Unit] =
-    IO.println(
-      showNameTR(
-        UserName("jr"),
-        Name("John"),
-        Email("foo@bar.com")
-      )
-    )
-
-  def c6(u: String, n: String, e: String): IO[Unit] = {
-    import NewtypeRefinedOps._
-    val result =
-      (
-        validate[UserName](u),
-        validate[Name](n),
-        validate[Email](e)
-      ).parMapN(showNameTR)
-    IO.println(result)
-  }
-
   //--------------- Auto unwrapping ----------------
 
   val p7: IO[Unit] =
@@ -180,33 +127,6 @@ object RuntimeValidation extends IOApp.Simple {
     val result: ValidatedNel[String, MyType] =
       (NonEmptyString.from(a).toValidatedNel, GTFive.from(b).toValidatedNel)
         .mapN(MyType.apply)
-    IO.println(result)
-  }
-
-  case class Person(
-      username: UserName,
-      name: Name,
-      email: Email
-  )
-
-  def p11(u: String, n: String, e: String): IO[Unit] = {
-    val result: EitherNel[String, Person] =
-      (
-        UserNameR.from(u).toEitherNel.map(UserName.apply),
-        NameR.from(n).toEitherNel.map(Name.apply),
-        EmailR.from(e).toEitherNel.map(Email.apply)
-      ).parMapN(Person.apply)
-    IO.println(result)
-  }
-
-  def p12(u: String, n: String, e: String): IO[Unit] = {
-    import NewtypeRefinedOps._
-    val result: EitherNel[String, Person] =
-      (
-        u.as[UserName].validate,
-        n.as[Name].validate,
-        e.as[Email].validate
-      ).parMapN(Person.apply)
     IO.println(result)
   }
 }
@@ -247,50 +167,6 @@ object types {
   @newtype case class UserNameT(value: String)
   @newtype case class NameT(value: String)
   @newtype case class EmailT(value: String)
-
-  // --- Refinement types ---
-  type UserNameR = NonEmptyString
-  object UserNameR extends RefinedTypeOps[UserNameR, String]
-
-  type NameR = NonEmptyString
-  object NameR extends RefinedTypeOps[NameR, String]
-
-  type EmailR = String Refined Contains['@']
-  object EmailR extends RefinedTypeOps[EmailR, String]
-
-  // --- Newtypes + Refinement types ---
-  @newtype case class UserName(value: UserNameR)
-  @newtype case class Name(value: NameR)
-  @newtype case class Email(value: EmailR)
-
-}
-
-object NewtypeRefinedOps {
-  import io.estatico.newtype.Coercible
-  import io.estatico.newtype.ops._
-
-  final class NewtypePartiallyApplied[A, T](raw: T) {
-    def validate[P](implicit
-        c: Coercible[Refined[T, P], A],
-        v: Validate[T, P]
-    ): EitherNel[String, A] =
-      refineV[P](raw).toEitherNel.map(_.coerce[A])
-  }
-
-  implicit class NewtypeOps[T](raw: T) {
-    def as[A]: NewtypePartiallyApplied[A, T] = new NewtypePartiallyApplied[A, T](raw)
-  }
-
-  final class NewtypeRefinedPartiallyApplied[A] {
-    def apply[T, P](raw: T)(implicit
-        c: Coercible[Refined[T, P], A],
-        v: Validate[T, P]
-    ): EitherNel[String, A] =
-      refineV[P](raw).toEitherNel.map(_.coerce[A])
-  }
-
-  def validate[A]: NewtypeRefinedPartiallyApplied[A] = new NewtypeRefinedPartiallyApplied[A]
-
 }
 
 object AutoUnwrapping {

@@ -46,6 +46,8 @@ object Dependencies {
     val organizeImports = "com.github.liancheng" %% "organize-imports" % V.organizeImports
 
     val munit = "org.scalameta" %% "munit" % V.munit % Test
+
+    // See https://typelevel.org/munit-cats-effect/
     val munitCatsEffect = "org.typelevel" %% "munit-cats-effect" % V.munitCatsEffect % Test
   }
 
