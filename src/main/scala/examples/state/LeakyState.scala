@@ -6,12 +6,18 @@ import cats.effect._
 import cats.effect.std.{ Semaphore, Supervisor }
 import cats.effect.unsafe.implicits.global
 
+// What happens if the shared state, the Semaphore, isn’t wrapped in IO (or any other abstract effect)?
 object LeakyState extends IOApp.Simple {
 
   // global access
   lazy val sem: Semaphore[IO] =
     Semaphore[IO](1).unsafeRunSync()
 
+  // We have now lost our flatMap-denoted region of sharing, and we no longer control where
+  // our data structure is being shared. We don’t know what launchMissiles does internally.
+  // Perhaps, it acquires the single permit and never releases it, which would block our p1
+  // and p2 programs. This is just a tiny example, imagine how diﬃcult it would be to track
+  // similar issues in a large application.
   def launchMissiles: IO[Unit] =
     sem.permit.surround {
       IO.println("Launching missiles") >>
@@ -37,5 +43,4 @@ object LeakyState extends IOApp.Simple {
         s.supervise(p2.foreverM).void *>
         IO.sleep(5.seconds).void
     }
-
 }

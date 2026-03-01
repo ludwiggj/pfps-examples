@@ -48,7 +48,7 @@ object Tagless extends IOApp.Simple {
       _ <- IO.println(s"Current count: $x")
       t <- IO(Instant.now().atZone(ZoneOffset.UTC).getHour())
       _ <- IO.println(s"Current hour: $t")
-      _ <- c.incr.replicateA(10).void.whenA(t >= 12)
+      _ <- c.increment.replicateA(10).void.whenA(t >= 12)
       y <- c.get
     } yield y
 
@@ -58,7 +58,7 @@ object Tagless extends IOApp.Simple {
       _ <- Log[F].info(s"Current count: $x")
       t <- Time[F].getHour
       _ <- Log[F].info(s"Current hour: $t")
-      _ <- c.incr.replicateA(10).void.whenA(t.int >= 12)
+      _ <- c.increment.replicateA(10).void.whenA(t.int >= 12)
       y <- c.get
     } yield y
 

@@ -1,7 +1,7 @@
-package examples
+package examples.validation
 
-import cats.data._
 import cats.data.Validated._
+import cats.data._
 import cats.implicits._
 import eu.timepit.refined._
 import eu.timepit.refined.api.{Refined, RefinedTypeOps}
@@ -9,7 +9,8 @@ import eu.timepit.refined.auto._
 import eu.timepit.refined.numeric.Greater
 import eu.timepit.refined.predicates.all.NonEmpty
 import eu.timepit.refined.types.string.NonEmptyString
-import examples.Person._
+import examples.newtypes.Person
+import examples.newtypes.Person.{showNameR, showNameTR}
 import munit.FunSuite
 
 class RefinedRuntimeValidationSuite extends FunSuite {

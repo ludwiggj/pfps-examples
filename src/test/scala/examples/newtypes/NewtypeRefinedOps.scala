@@ -1,4 +1,4 @@
-package examples
+package examples.newtypes
 
 import cats.data.EitherNel
 import cats.implicits._

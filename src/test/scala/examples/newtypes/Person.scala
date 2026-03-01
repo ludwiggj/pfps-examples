@@ -1,12 +1,11 @@
-package examples
+package examples.newtypes
 
 import cats.data.EitherNel
 import cats.implicits._
-import eu.timepit.refined.api.{ Refined, RefinedTypeOps, Validate }
+import eu.timepit.refined.api.{ Refined, RefinedTypeOps }
 import eu.timepit.refined.collection.Contains
-import eu.timepit.refined.refineV
 import eu.timepit.refined.types.string.NonEmptyString
-import examples.Person.{ Email, Name, UserName }
+import examples.newtypes.Person.{Email, Name, UserName}
 import io.estatico.newtype.macros.newtype
 
 object Person {

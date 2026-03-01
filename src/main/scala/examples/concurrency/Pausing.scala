@@ -3,7 +3,6 @@ package examples.concurrency
 import scala.concurrent.duration._
 
 import cats.effect.{ IO, IOApp }
-import cats.syntax.all._
 import fs2.Stream
 import fs2.concurrent.SignallingRef
 

@@ -1,4 +1,4 @@
-package examples
+package examples.newtypes
 
 import examples.newtypes.NewTypes._
 import munit.FunSuite

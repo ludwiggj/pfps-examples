@@ -2,34 +2,25 @@ package examples.state
 
 import cats.Functor
 import cats.effect.kernel.Ref
-import cats.effect.{ IO, IOApp }
 import cats.syntax.all._
 
-object CounterApp extends IOApp.Simple {
-
-  def run: IO[Unit] =
-    Counter.make[IO].flatMap { c =>
-      for {
-        _ <- c.get.flatMap(IO.println)
-        _ <- c.incr
-        _ <- c.get.flatMap(IO.println)
-        _ <- c.incr.replicateA(5).void
-        _ <- c.get.flatMap(IO.println)
-      } yield ()
-    }
-
-}
-
 trait Counter[F[_]] {
-  def incr: F[Unit]
+  def increment: F[Unit]
   def get: F[Int]
 }
 
+// Define an interpreter
 object Counter {
+  // make is a smart constructor. It's impossible for the Ref to be accessed outside of it.
+  // This ensures that the state cannot leak. If the Ref was an argument to the smart
+  // constructor, it could be potentially misused in other places.
+  // Since the creation of a Ref is effectful (it allocates a mutable reference), the
+  // constructor returns F[Counter[F]], which needs to be flatmapped at call site to create
+  // and access the inner Counter[F].
   def make[F[_]: Functor: Ref.Make]: F[Counter[F]] =
     Ref.of[F, Int](0).map { ref =>
       new Counter[F] {
-        def incr: F[Unit] = ref.update(_ + 1)
+        def increment: F[Unit] = ref.update(_ + 1)
         def get: F[Int]   = ref.get
       }
     }

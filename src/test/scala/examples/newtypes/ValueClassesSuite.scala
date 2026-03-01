@@ -1,6 +1,6 @@
-package examples
+package examples.newtypes
 
-import cats.implicits.{catsSyntaxOptionId, catsSyntaxTuple2Semigroupal, toTraverseOps}
+import cats.implicits.{ catsSyntaxOptionId, catsSyntaxTuple2Semigroupal, toTraverseOps }
 import examples.newtypes.ValueClasses.{Email, User, Username, lookup, mkEmail, mkUsername}
 import munit.CatsEffectSuite
 

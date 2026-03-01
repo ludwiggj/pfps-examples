@@ -3,16 +3,17 @@ package examples.state
 import cats.data._
 import cats.effect._
 
-object Sequential extends IOApp.Simple {
+// State monad
+object Sequential {
 
   val nextInt: State[Int, Int] =
     State(s => (s + 1, s * 2))
 
   def seq: State[Int, Int] =
     for {
-      n1 <- nextInt
-      n2 <- nextInt
-      n3 <- nextInt
+      n1 <- nextInt // 2, 2
+      n2 <- nextInt // 3, 4
+      n3 <- nextInt // 4, 6
     } yield n1 + n2 + n3
 
   val ioNextInt: StateT[IO, Int, Int] =
@@ -24,8 +25,4 @@ object Sequential extends IOApp.Simple {
       n2 <- ioNextInt
       n3 <- ioNextInt
     } yield n1 + n2 + n3
-
-  def run: IO[Unit] =
-    ioa.run(1).flatMap(IO.println).start.void
-
 }
